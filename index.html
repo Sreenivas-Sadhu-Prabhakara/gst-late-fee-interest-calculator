@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>GST late fee &amp; interest calculator · Open MSME</title>
+  <meta name="description" content="Choose the GST return and period, enter the filing date and the tax paid in cash, and get the capped late fee under section 47 and the 18% interest under section 50, to the paisa, with the rule behind each figure.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="GST late fee &amp; interest calculator · Open MSME">
+  <meta property="og:description" content="Late fee per day with its cap, and interest on the cash portion only, for GSTR-3B, GSTR-1, GSTR-4 and GSTR-9.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">gst late fee</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tax &amp; compliance · India</div>
+        <h1>GST late fee &amp; interest calculator</h1>
+        <p class="lede">Choose the return and its period, enter the filing date and the tax you pay in cash, and see the late fee with its cap and the 18% interest, to the paisa, with the rule behind each figure.</p>
+        <div class="who">
+          <span class="pill">Small taxpayers &amp; their accountants</span>
+          <span class="pill reg">CGST Act s.47 &amp; s.50</span>
+          <span class="pill reg">Rule 88B</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card noprint" id="inputs" aria-labelledby="inputs-h">
+          <h2 id="inputs-h">The return</h2>
+
+          <div class="field">
+            <label for="ret">Return</label>
+            <select id="ret">
+              <option value="gstr3b_m">GSTR-3B (monthly)</option>
+              <option value="gstr3b_q">GSTR-3B (quarterly, QRMP)</option>
+              <option value="gstr1_m">GSTR-1 (monthly)</option>
+              <option value="gstr1_q">GSTR-1 (quarterly, QRMP)</option>
+              <option value="gstr4">GSTR-4 (annual, composition)</option>
+              <option value="gstr9">GSTR-9 (annual return)</option>
+            </select>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="period">Period</label>
+              <select id="period"><option value="">Choose the period</option></select>
+            </div>
+            <div class="field" id="state-field" hidden>
+              <label for="state">State <span class="hint">principal place of business</span></label>
+              <select id="state"><option value="">Choose your State</option></select>
+            </div>
+          </div>
+
+          <div class="field" id="nil-field">
+            <span class="lbl" id="nil-lbl">Is it a nil return?</span>
+            <div class="seg" role="group" aria-labelledby="nil-lbl">
+              <button type="button" data-nil="false" aria-pressed="false">No, there is tax</button>
+              <button type="button" data-nil="true" aria-pressed="false">Yes, nil return</button>
+            </div>
+            <p class="fine" id="nil-means"></p>
+          </div>
+
+          <div class="field" id="prev-field">
+            <label for="prevTurnover">Aggregate turnover of the previous financial year <span class="hint">₹, sets the cap</span></label>
+            <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="prevTurnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,20,00,000"></div>
+          </div>
+
+          <div id="g9-fields" hidden>
+            <div class="row2">
+              <div class="field">
+                <label for="aggTurnover">Aggregate turnover of that year <span class="hint">₹, sets the band</span></label>
+                <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="aggTurnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 3,00,00,000"></div>
+              </div>
+              <div class="field">
+                <label for="stateTurnover">Turnover in the State that year <span class="hint">₹, sets the cap</span></label>
+                <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="stateTurnover" inputmode="decimal" autocomplete="off" placeholder="e.g. 2,50,00,000"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="filed">Date filed <span class="hint">or the date you will file</span></label>
+            <div class="daterow">
+              <input type="date" id="filed">
+              <button class="btn ghost" type="button" id="today">Today</button>
+            </div>
+          </div>
+
+          <details class="rules" id="ext">
+            <summary>The due date was extended by a notification</summary>
+            <p class="fine">Use this only when a notification extended this return's due date. A Sunday or holiday does not move it.</p>
+            <div class="row2">
+              <div class="field">
+                <label for="extDue">Extended due date</label>
+                <input type="date" id="extDue">
+              </div>
+              <div class="field">
+                <label for="extNote">Notification that extended it</label>
+                <input type="text" id="extNote" autocomplete="off" placeholder="number and date">
+              </div>
+            </div>
+          </details>
+
+          <div id="heads-block">
+            <h3 class="subh">Tax paid in cash with this return</h3>
+            <p class="fine">Interest is charged only on tax paid from the electronic cash ledger, not on tax set off from input tax credit. Cash that was already in the ledger on the due date and stayed there until it was used is not charged (rule 88B proviso): enter the lowest balance of each head between the due date and the filing date. Leave a box blank for ₹0.</p>
+            <div class="heads" id="heads"></div>
+          </div>
+
+          <p class="errors" id="errors" role="alert"></p>
+          <p class="fine">Your entries are kept only in this browser on this device (localStorage). Nothing is sent anywhere.</p>
+        </section>
+
+        <section class="card" id="result-card" aria-labelledby="result-h" aria-live="polite">
+          <h2 id="result-h">What you owe</h2>
+          <div id="result"><p class="empty">Fill in the return details to see the late fee and interest.</p></div>
+          <div class="btnrow noprint">
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Clear all</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p><strong>Days late</strong> run from the day after the due date to the filing date, both counted. Filing on the due date costs nothing. Due dates are the statutory ones and do not move for a Sunday or a holiday; only a notified extension moves them.</p>
+        <p><strong>Late fee</strong> (section 47) is charged per day under the CGST Act and again under your State or UT Act, and stops at a cap. For GSTR-3B and GSTR-1 the cap depends on the previous year's aggregate turnover; a nil return pays less. For GSTR-9 the daily fee depends on that year's aggregate turnover and the cap is a share of turnover in the State. GSTR-9 is optional up to ₹2 crore, so no fee is worked out there.</p>
+        <p><strong>Interest</strong> (section 50, rule 88B) is 18% a year on the tax paid in cash with a late GSTR-3B, for the days late, divided by 365. Cash already in the ledger on the due date and kept there until it was used is left out. Interest is worked out head by head (IGST, CGST, SGST/UTGST, cess), first to the paisa, then rounded to the nearest rupee for payment, as section 170 requires.</p>
+
+        <h2>Worked example <span class="hint">(made up)</span></h2>
+        <p>GSTR-3B for October 2026, due 20 November 2026, filed 29 December 2026: 10 days in November and 29 in December, so 39 days. Previous year's turnover ₹1.2 crore, so the cap is ₹2,000. Late fee 39 × ₹50 = ₹1,950 (₹975 CGST + ₹975 SGST).</p>
+        <p>CGST paid in cash ₹45,000, lowest CGST cash balance since the due date ₹5,000: (45,000 − 5,000) × 18% × 39 ÷ 365 = ₹769.32, paid as ₹769. SGST the same. IGST in cash ₹1,20,000 with no balance: ₹2,307.95, paid as ₹2,308. Total ₹1,950 + ₹3,846 = ₹5,796.</p>
+
+        <h2>The rules this tool uses</h2>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Rules and sources">
+          <table class="breakdown stack" id="rules-table">
+            <thead><tr><th>Figure</th><th>Value</th><th>Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine" id="checked"></p>
+
+        <h2>What it does not do</h2>
+        <ul>
+          <li>Interest on tax paid late outside a return (DRC-03, after a notice), on credit wrongly taken and used (section 50(3)), or on QRMP monthly payments (PMT-06) made late. The rule 88B(2) and (3) cases are not covered.</li>
+          <li>Interest for a return filed after proceedings under section 73, 74 or 74A started: then interest runs on the whole tax, not only the cash part.</li>
+          <li>GSTR-9C, GSTR-5, GSTR-6, GSTR-7, GSTR-8, CMP-08 and periods earlier than the fee rules shown above.</li>
+          <li>It does not file anything or check the portal. The portal's own figure is what you pay; use this to check it.</li>
+        </ul>
+        <p>Related Open MSME tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/gstr-9-9c-annual-reconciliation-prep/">GSTR-9/9C annual reconciliation prep</a> and the <a href="https://sreenivas-sadhu-prabhakara.github.io/gstin-bulk-validator-vendor-filing-risk/">GSTIN bulk validator and vendor filing-risk check</a>.</p>
+        <div class="note">A working aid, not advice. Check the current notifications before you pay, and ask a tax professional where the facts are unusual.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/calc.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

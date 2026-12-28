@@ -1,0 +1,6 @@
+{
+  "name": "gst-late-fee-interest-calculator",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

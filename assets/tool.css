@@ -1,0 +1,49 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. No inline styles anywhere (CSP). */
+input[type=date] { width:100%; font:inherit; font-size:.95rem; padding:10px 13px; border-radius:9px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink); }
+input[type=date]:focus { outline:2px solid var(--tool); outline-offset:1px; border-color:var(--tool); }
+@media (max-width:620px){ .row2 { grid-template-columns:1fr; } }
+.lbl { display:block; font-size:.85rem; font-weight:600; color:var(--ink-2); margin-bottom:5px; }
+.fine { font-size:.8rem; color:var(--ink-2); margin:6px 0 8px; }
+.hint { font-weight:400; color:var(--ink-3); font-size:.78rem; }
+.prose .hint { font-size:.85rem; }
+.daterow { display:flex; gap:8px; }
+.daterow .btn { flex:none; }
+.subh { font-size:.95rem; margin:18px 0 6px; }
+.rules { margin:4px 0 14px; border-top:1px solid var(--line); padding-top:12px; }
+.rules summary { cursor:pointer; font-weight:600; font-size:.88rem; color:var(--ink-2); }
+.rules[open] summary { margin-bottom:8px; }
+.heads { display:grid; gap:10px; }
+fieldset.head { border:1px solid var(--line); border-radius:9px; padding:10px 12px 0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:0 12px; min-width:0; }
+fieldset.head legend { font-size:.85rem; font-weight:700; padding:0 4px; color:var(--ink); }
+fieldset.head .field > label { font-weight:500; font-size:.8rem; }
+@media (max-width:480px){ fieldset.head { grid-template-columns:1fr; } }
+.errors { color:var(--bad); font-size:.88rem; min-height:1em; margin:12px 0 8px; }
+.errors .info { color:var(--ink-2); display:block; }
+.errors .err { display:block; margin-bottom:4px; }
+.empty { padding:12px 2px; color:var(--ink-2); }
+.barred { padding:12px 14px; border-left:3px solid var(--bad); background:color-mix(in srgb,var(--bad) 7%,var(--surface)); color:var(--ink); border-radius:6px; }
+.facts { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; font-size:.88rem; margin:0 0 6px; }
+.facts dt { color:var(--ink-2); }
+.facts dd { margin:0; font-variant-numeric:tabular-nums; }
+.why { font-size:.84rem; color:var(--ink-2); margin:6px 0 4px; }
+.warnlist { padding-left:30px; color:var(--ink); }
+.warnlist li { margin:3px 0; }
+.srcs { margin:0; padding-left:20px; font-size:.8rem; }
+.srcs li { margin:2px 0; }
+.breakdown td.num, .breakdown th.num { white-space:nowrap; }
+.tablewrap { overflow-x:auto; max-width:100%; }
+.tablewrap:focus { outline:2px solid var(--tool); outline-offset:2px; }
+/* On a phone each table row becomes a stacked card with its column names. */
+@media (max-width:560px){
+  .breakdown.stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .breakdown.stack tr { display:block; border-bottom:1px solid var(--line); padding:6px 0; }
+  .breakdown.stack td { display:flex; justify-content:space-between; gap:12px; border:none; padding:3px 2px; text-align:right; }
+  .breakdown.stack td:first-child { font-weight:700; text-align:left; }
+  .breakdown.stack td::before { content:attr(data-label); color:var(--ink-2); font-weight:400; text-align:left; font-family:var(--sans); }
+  .breakdown.stack td:first-child::before { content:none; }
+  .breakdown.stack td[data-label=""]:not(:first-child) { display:none; }
+  .facts { grid-template-columns:1fr; gap:0; }
+  .facts dd { margin-bottom:6px; }
+}
+@media print { .noprint, .prose { display:none !important; } .sticky { position:static; } .tablewrap { overflow:visible; } }
+[hidden] { display:none !important; }
