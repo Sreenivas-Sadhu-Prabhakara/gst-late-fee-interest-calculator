@@ -4,6 +4,8 @@
   var C = window.GSTCALC, R = window.GST_RULES, KEY = "omsme-gst-late-fee-v1";
   var $ = function (id) { return document.getElementById(id); };
   var nil = null, clearedNote = "";
+  // The financial year each turnover box was typed for, so a figure for one year never prices another.
+  var typedFor = { prev: null, g9: null };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -94,6 +96,19 @@
     $("prev-field").hidden = ret.fee.basis !== "preceding" || nil === true;
     $("g9-fields").hidden = k !== "gstr9";
     $("heads-block").hidden = !ret.interest || nil === true;
+    var fy = C.turnoverYear(k, $("period").value), fyText = fy === null ? "" : " (" + C.fyLabel(fy) + ")";
+    $("prev-fy").textContent = ret.fee.basis === "preceding" ? fyText : "";
+    $("agg-fy").textContent = $("state-fy").textContent = k === "gstr9" ? fyText : "";
+  }
+  // When the period moves to another financial year, clear the turnover typed for the old one.
+  function checkTurnoverYear() {
+    var k = $("ret").value, fy = C.turnoverYear(k, $("period").value), slot = k === "gstr9" ? "g9" : "prev";
+    if (fy === null) return "";
+    var ids = slot === "g9" ? ["aggTurnover", "stateTurnover"] : ["prevTurnover"], was = typedFor[slot];
+    typedFor[slot] = fy;
+    if (was === null || was === fy || !ids.some(function (id) { return $(id).value; })) return "";
+    ids.forEach(function (id) { $(id).value = ""; });
+    return " Cleared the turnover: it was entered for " + C.fyLabel(was) + ", and this period needs " + C.fyLabel(fy) + ".";
   }
   function clearDependent(why) {
     var had = $("extDue").value || $("extNote").value || C.HEADS.some(function (hd) { return $("cash-" + hd[0]).value || $("low-" + hd[0]).value; });
@@ -115,7 +130,7 @@
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
-    if (!s || !R.RETURNS[s.ret]) return;
+    if (!s || !Object.prototype.hasOwnProperty.call(R.RETURNS, s.ret)) return;
     $("ret").value = s.ret;
     fillPeriods(s.period);
     ["state", "filed", "prevTurnover", "aggTurnover", "stateTurnover", "extDue", "extNote"].forEach(function (k) { if (typeof s[k] === "string") $(k).value = s[k]; });
@@ -196,11 +211,17 @@
   buildStatic();
   fillPeriods("");
   load();
+  checkTurnoverYear();
   showFields();
   render();
 
   $("ret").addEventListener("change", function () { fillPeriods(""); setNil(null); clearDependent("return"); showFields(); render(); });
-  $("period").addEventListener("change", function () { clearDependent("period"); render(); });
+  $("period").addEventListener("change", function () {
+    clearDependent("period");
+    var t = checkTurnoverYear();
+    if (t) clearedNote = ((clearedNote || "") + t).trim();
+    showFields(); render();
+  });
   document.querySelectorAll("[data-nil]").forEach(function (b) {
     b.addEventListener("click", function () { setNil(b.getAttribute("data-nil") === "true"); clearedNote = ""; showFields(); render(); });
   });
@@ -213,6 +234,6 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ }
     $("ret").value = "gstr3b_m"; fillPeriods("");
     ["state", "filed", "prevTurnover", "aggTurnover", "stateTurnover"].forEach(function (k) { $(k).value = ""; });
-    clearDependent("page"); clearedNote = ""; setNil(null); showFields(); render();
+    clearDependent("page"); clearedNote = ""; typedFor = { prev: null, g9: null }; setNil(null); showFields(); render();
   });
 })();

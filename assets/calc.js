@@ -102,6 +102,17 @@
     }
     return out;
   }
+  // An own property only, so a name like "toString" or "__proto__" is never read as a return type.
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; }
+  function fyLabel(fy) { return "FY " + fy + "-" + pad((fy + 1) % 100); }
+  // Start year of the financial year whose turnover sets the fee: the year before the period's year
+  // for the GSTR-3B / GSTR-1 caps, the period's own year for GSTR-9. null where turnover plays no part.
+  function turnoverYear(retKey, periodValue) {
+    var ret = own(R.RETURNS, retKey), p = ret && periodInfo(ret.period, periodValue);
+    if (!p || (ret.fee.basis !== "preceding" && ret.fee.basis !== "relevant")) return null;
+    var fy = ret.period === "year" ? p.fyStart : (p.m >= 4 ? p.y : p.y - 1);
+    return ret.fee.basis === "preceding" ? fy - 1 : fy;
+  }
   function stateDay(state) {
     if (R.STATES_22.indexOf(state) >= 0) return 22;
     if (R.STATES_24.indexOf(state) >= 0) return 24;
@@ -109,7 +120,7 @@
   }
   // Statutory due date. Never moved for a Sunday or holiday: only a notified extension moves it.
   function dueDate(retKey, periodValue, state) {
-    var ret = R.RETURNS[retKey];
+    var ret = own(R.RETURNS, retKey);
     var p = ret && periodInfo(ret.period, periodValue);
     if (!p) return null;
     var d = ret.due;
@@ -158,8 +169,8 @@
     out.band = nil ? "nil return" : band.label;
     out.sources.push(f.dailySource, nil || !band.capSource ? f.capSource : band.capSource);
     out.why = days + " days × Rs " + daily * 2 + " a day (Rs " + daily + " CGST + Rs " + daily + " SGST" + (nil ? ", nil return" : "") + ")" +
-      (out.capBinding ? ", capped at Rs " + group(cap * 2) + " (" + (nil ? "nil return" : "previous year's turnover " + band.label) + ")"
-        : "; the cap of Rs " + group(cap * 2) + " (" + (nil ? "nil return" : "previous year's turnover " + band.label) + ") is not reached");
+      (out.capBinding ? ", capped at Rs " + group(cap * 2) + " (" + (nil ? "nil return" : "previous year's" + (opts.prevFy ? " (" + opts.prevFy + ")" : "") + " turnover " + band.label) + ")"
+        : "; the cap of Rs " + group(cap * 2) + " (" + (nil ? "nil return" : "previous year's" + (opts.prevFy ? " (" + opts.prevFy + ")" : "") + " turnover " + band.label) + ") is not reached");
     return out;
   }
 
@@ -182,7 +193,7 @@
   // input: { ret, period, state, filed, today, nil (true/false/null), prevTurnover, aggTurnover, stateTurnover,
   //          extDue, extNote, heads: { igst:{cash,lowest}, ... } }  — amounts as typed text.
   function compute(input) {
-    var errors = [], warnings = [], ret = R.RETURNS[input.ret];
+    var errors = [], warnings = [], ret = own(R.RETURNS, input.ret);
     if (!ret) return { errors: ["Choose a return type."], warnings: warnings };
     var p = periodInfo(ret.period, input.period);
     if (!p) return { errors: ["Choose the period of the return."], warnings: warnings };
@@ -198,7 +209,8 @@
       return r.paise;
     }
     var prev = null, agg = null, st = null;
-    if (ret.fee.basis === "preceding" && input.nil !== true) prev = amount(input.prevTurnover, "the aggregate turnover of the previous financial year", true);
+    var prevFy = ret.fee.basis === "preceding" ? fyLabel(turnoverYear(input.ret, input.period)) : "";
+    if (ret.fee.basis === "preceding" && input.nil !== true) prev = amount(input.prevTurnover, "the aggregate turnover of the previous financial year, " + prevFy, true);
     if (input.ret === "gstr9") {
       agg = amount(input.aggTurnover, "the aggregate turnover of " + p.label, true);
       st = amount(input.stateTurnover, "the turnover in the State for " + p.label, agg !== null && agg > ret.fee.optionalUpTo);
@@ -242,7 +254,7 @@
       res.fee = { perAct: 0, total: 0, why: "Filed on or before the due date: no late fee.", sources: ["s47"] };
       res.interest = ret.interest ? interest(heads, 0, input.filed) : null;
     } else {
-      res.fee = lateFee(input.ret, days, { nil: input.nil, prevTurnoverPaise: prev, aggTurnoverPaise: agg, stateTurnoverPaise: st || 0 });
+      res.fee = lateFee(input.ret, days, { nil: input.nil, prevTurnoverPaise: prev, prevFy: prevFy, aggTurnoverPaise: agg, stateTurnoverPaise: st || 0 });
       res.interest = ret.interest ? interest(heads, days, input.filed) : null;
     }
     if (res.fee.exactPerAct && res.fee.exactPerAct !== res.fee.perAct) warnings.push("Late fee per Act " + fmtINR(res.fee.exactPerAct, true) + " is rounded to " + fmtINR(res.fee.perAct) + " under section 170.");
@@ -262,7 +274,7 @@
   var api = {
     parseISO: parseISO, daysBetween: daysBetween, addYears: addYears, fmtDate: fmtDate, todayISO: todayISO,
     parseRupees: parseRupees, fmtINR: fmtINR, round170: round170, mulDivHalfUp: mulDivHalfUp,
-    periodInfo: periodInfo, periodOptions: periodOptions, stateDay: stateDay, dueDate: dueDate,
+    periodInfo: periodInfo, periodOptions: periodOptions, stateDay: stateDay, dueDate: dueDate, turnoverYear: turnoverYear, fyLabel: fyLabel,
     lateFee: lateFee, interest: interest, compute: compute, HEADS: HEADS, RULES: R
   };
   if (typeof module === "object" && module.exports) module.exports = api;

@@ -19,7 +19,7 @@
     n4_2018: { name: "Notification 4/2018-Central Tax, 23 Jan 2018 (GSTR-1 daily late fee)", url: COUNCIL + "notification-4-2018-central_tax-english.pdf" },
     n20_2021: { name: "Notification 20/2021-Central Tax, 1 Jun 2021 (GSTR-1 caps)", url: COUNCIL + "notfctn-20-central-tax-english-2021.pdf" },
     n21_2021: { name: "Notification 21/2021-Central Tax, 1 Jun 2021 (GSTR-4 caps, amends 73/2017)", url: COUNCIL + "notfctn-21-central-tax-english-2021.pdf" },
-    gstr4daily: { name: "GSTR-4 daily fee Rs 50 / nil Rs 20 (Notification 73/2017-CT; text not opened, secondary source)", url: "https://www.caclubindia.com/articles/composition-scheme-under-gst-legal-framework-eligibility-rates-and-compliance-for-fy-202627-55901.asp" },
+    gstr4daily: { name: "Notification 73/2017-Central Tax, 29 Dec 2017 (GSTR-4 daily late fee)", url: COUNCIL + "notfctn-73-central-tax-english.pdf" },
     n7_2023: { name: "Notification 07/2023-Central Tax, 31 Mar 2023 (GSTR-9 fee from FY 2022-23)", url: COUNCIL + "07_eng.pdf" },
     gstr9opt: { name: "GSTR-9 optional up to Rs 2 crore aggregate turnover (secondary source)", url: "https://www.aaptaxlaw.com/gst-online/gstr-9-gstr-9c-annual-return-due-date-fy-2025-26-late-fee.html" },
     n83_2020: { name: "Notification 83/2020-Central Tax, 10 Nov 2020 (GSTR-1 due 11th / 13th)", url: COUNCIL + "notfctn-83-central-tax-english-2020.pdf" },
@@ -68,7 +68,9 @@
       fee: { daily: 25, nilDaily: 10, nilCap: 250, bands: monthlyBands, basis: "preceding", dailySource: "n4_2018", capSource: "n20_2021" }
     },
     gstr4: {
-      feeFrom: "2021-04-01", // first period start the fee rule below covers
+      // FY 2022-23 on. FY 2021-22 is refused: its fee was also waived for 1 May-30 Jun 2022 (Notification
+      // 07/2022-CT, later amended) and capped for returns filed 1 Apr-31 Aug 2023 (02/2023-CT, 22/2023-CT).
+      feeFrom: "2022-04-01", // first period start the fee rule below covers
       label: "GSTR-4 (annual, composition)", form: "GSTR-4", period: "year", interest: false,
       // FY 2024-25 onwards: 30 June; earlier years: 30 April (rule 62 and its proviso).
       due: { kind: "gstr4", source: "r62", juneFromFyStart: 2024 },

@@ -15,7 +15,8 @@ small businesses in India and the Philippines.
   notified extension can be entered, and the notification must be named.
 - **Days late** = filing date − due date. Filing on the due date is day 0. The day after is day 1.
 - **Late fee**: days × the daily fee, capped. For GSTR-3B and GSTR-1 the cap comes from the
-  previous year's aggregate turnover (nil returns have their own lower rate and cap). For GSTR-9
+  previous year's aggregate turnover (the form names that year and clears the figure when the period
+  moves to another year) (nil returns have their own lower rate and cap). For GSTR-9
   the daily fee comes from that year's aggregate turnover, and the cap is a share of turnover in
   the State. Shown as CGST + SGST/UTGST.
 - **Interest** (GSTR-3B only), head by head (IGST, CGST, SGST/UTGST, cess):
@@ -46,8 +47,9 @@ unless marked secondary.
 | Notification 19/2021-CT | GSTR-3B caps from June 2021: Rs 250 nil / Rs 1,000 up to Rs 1.5 cr / Rs 2,500 up to Rs 5 cr, per Act | https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-19-central-tax-english-2021.pdf | 29 Dec 2026 |
 | Notification 4/2018-CT | GSTR-1: Rs 25/day per Act (Rs 10 if no outward supplies) | https://gstcouncil.gov.in/sites/default/files/2024-05/notification-4-2018-central_tax-english.pdf | 29 Dec 2026 |
 | Notification 20/2021-CT | GSTR-1 caps from June 2021: same as GSTR-3B | https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-20-central-tax-english-2021.pdf | 29 Dec 2026 |
-| Notification 21/2021-CT (amends 73/2017) | GSTR-4 from FY 2021-22: cap Rs 250 nil / Rs 1,000 per Act | https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-21-central-tax-english-2021.pdf | 29 Dec 2026 |
-| Notification 73/2017-CT | GSTR-4 daily Rs 50 total (Rs 20 nil). **Secondary source; notification text not opened** | https://www.caclubindia.com/articles/composition-scheme-under-gst-legal-framework-eligibility-rates-and-compliance-for-fy-202627-55901.asp | via law_check, 22 Dec 2026 |
+| Notification 21/2021-CT (amends 73/2017) | GSTR-4 cap Rs 250 nil / Rs 1,000 per Act (in force from FY 2021-22; this tool uses it from FY 2022-23, see below) | https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-21-central-tax-english-2021.pdf | 29 Dec 2026 |
+| Notification 73/2017-CT | GSTR-4: Rs 25/day per Act (Rs 10 if the tax payable is nil) | https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-73-central-tax-english.pdf | 29 Dec 2026 |
+| Notifications 07/2022-CT and 02/2023-CT (amend 73/2017) | GSTR-4 FY 2021-22: fee waived for 1 May to 30 Jun 2022, and capped for returns filed 1 Apr to 30 Jun 2023 (extended to 31 Aug 2023). The tool does not hold these windows, so it **refuses FY 2021-22** | https://gstcouncil.gov.in/sites/default/files/2024-05/07_2022_ct_eng_3_1.pdf ; https://gstcouncil.gov.in/sites/default/files/2024-05/02_eng.pdf | 29 Dec 2026 |
 | Notification 07/2023-CT | GSTR-9 from FY 2022-23: up to Rs 5 cr Rs 25/day, Rs 5–20 cr Rs 50/day, per Act, both capped at 0.02% of State turnover per Act | https://gstcouncil.gov.in/sites/default/files/2024-05/07_eng.pdf | 29 Dec 2026 |
 | GSTR-9 optional up to Rs 2 crore | no fee worked out at or below Rs 2 cr. **Secondary source** | https://www.aaptaxlaw.com/gst-online/gstr-9-gstr-9c-annual-return-due-date-fy-2025-26-late-fee.html | via law_check, 22 Dec 2026 |
 | CGST Act s.50(1), (2) | 18% a year; on the cash portion for a late return; from the day after the due date | https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter10/section50_v1.00.html | 29 Dec 2026 |
@@ -76,7 +78,7 @@ npm test                          # or: node --test   (core logic in assets/calc
 - If proceedings under s.73, 74 or 74A started before the return was filed, interest runs on the
   whole tax, not only the cash part. This tool does not handle that case.
 - Not covered: GSTR-9C, GSTR-5, GSTR-6, GSTR-7, GSTR-8 and CMP-08. Also not covered: periods
-  before the fee rules above (GSTR-3B/GSTR-1 before June 2021, GSTR-4 before FY 2021-22, GSTR-9
+  before the fee rules above (GSTR-3B/GSTR-1 before June 2021, GSTR-4 before FY 2022-23, GSTR-9
   before FY 2022-23). These are refused rather than priced under today's rule.
 - "Nil" is the user's answer to the question on screen. Notification 19/2021 words it as "central
   tax payable ... is nil". The tool does not derive it from the figures. It only refuses a nil

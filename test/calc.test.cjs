@@ -169,7 +169,7 @@ test("amounts: strict thousands grouping, paise, refusals that say what was type
   assert.match(C.parseRupees("-5").error, /negative/);
   assert.match(C.parseRupees("1.005").error, /two decimal/);
   assert.match(C.parseRupees("1e5").error, /not an amount/);
-  assert.match(errs(base3b({ prevTurnover: "1,5" })), /previous financial year: “1,5”/);
+  assert.match(errs(base3b({ prevTurnover: "1,5" })), /previous financial year, FY 2025-26: “1,5”/);
 });
 
 test("section 170 rounding, and interest that rounds to nothing is named", () => {
@@ -241,4 +241,34 @@ test("period lists start at the current period and use explicit values", () => {
   const y = C.periodOptions("year", "2026-03-15");
   assert.equal(y[0].value, "2025");
   assert.equal(y[0].label, "FY 2025-26");
+});
+
+// ---- Review fixes (MSME-192 review, 29 Dec 2026) ----
+test("review: the turnover year is named, so a figure for one year is not silently used for another", () => {
+  assert.equal(C.turnoverYear("gstr3b_m", "2026-03"), 2024); // Mar 2026 is in FY 2025-26: cap from FY 2024-25
+  assert.equal(C.turnoverYear("gstr3b_m", "2026-04"), 2025);
+  assert.equal(C.turnoverYear("gstr3b_q", "2026-01"), 2024);
+  assert.equal(C.turnoverYear("gstr1_m", "2026-11"), 2025);
+  assert.equal(C.turnoverYear("gstr9", "2024"), 2024); // GSTR-9: that year's own turnover
+  assert.equal(C.turnoverYear("gstr4", "2024"), null);
+  assert.equal(C.fyLabel(2025), "FY 2025-26");
+  assert.match(ok(base3b({})).fee.why, /previous year's \(FY 2025-26\) turnover up to Rs 1\.5 crore/);
+  assert.match(errs(base3b({ period: "2026-03", filed: "2026-05-01", prevTurnover: "" })), /previous financial year, FY 2024-25/);
+});
+
+test("review: a return type that is an Object property name is refused, not crashed on", () => {
+  for (const k of ["toString", "__proto__", "constructor", "hasOwnProperty"]) assert.match(errs(base3b({ ret: k })), /return type/, k);
+  assert.equal(C.dueDate("constructor", "2026-10"), null);
+  assert.equal(C.turnoverYear("toString", "2026-10"), null);
+});
+
+test("review: GSTR-4 FY 2021-22 is refused (waivers this tool does not hold); FY 2022-23 is priced", () => {
+  // FY 2021-22 filed 25 Jun 2022 fell in the Notification 07/2022 waiver; filed in May 2023, in the 02/2023 amnesty.
+  assert.match(errs({ ret: "gstr4", period: "2021", filed: "2022-06-25", nil: false }), /only for GSTR-4 periods from 1 Apr 2022/);
+  assert.match(errs({ ret: "gstr4", period: "2021", filed: "2023-05-15", nil: false }), /earlier rules/);
+  // FY 2022-23 due 30 Apr 2023, filed 15 May 2023: 15 days x Rs 50 = Rs 750.
+  const r = ok({ ret: "gstr4", period: "2022", filed: "2023-05-15", nil: false });
+  assert.equal(r.days, 15);
+  assert.equal(r.fee.total, 75000);
+  assert.equal(C.RULES.SOURCES.gstr4daily.url.indexOf("gstcouncil.gov.in"), 8);
 });
